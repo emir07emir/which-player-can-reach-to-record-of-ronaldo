@@ -62,14 +62,6 @@ python -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 Swagger API Docs: `http://127.0.0.1:8000/docs`
 
-### 4. Start the TypeScript Frontend (Port `5173`)
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-Open in browser: `http://localhost:5173`
-
 ---
 
 # 🇹🇷 Türkçe — 991 Lab · Ronaldo'nun Gol Rekoruna Kim Ulaşabilir?

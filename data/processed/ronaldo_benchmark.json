@@ -1,0 +1,108 @@
+{
+  "player_id": 8198,
+  "name": "Cristiano Ronaldo",
+  "record_goals": 991,
+  "milestone_1000": 1000,
+  "cumulative_by_age": [
+    {
+      "age": 17,
+      "cumulative_goals": 5
+    },
+    {
+      "age": 18,
+      "cumulative_goals": 11
+    },
+    {
+      "age": 19,
+      "cumulative_goals": 24
+    },
+    {
+      "age": 20,
+      "cumulative_goals": 42
+    },
+    {
+      "age": 21,
+      "cumulative_goals": 69
+    },
+    {
+      "age": 22,
+      "cumulative_goals": 111
+    },
+    {
+      "age": 23,
+      "cumulative_goals": 146
+    },
+    {
+      "age": 24,
+      "cumulative_goals": 179
+    },
+    {
+      "age": 25,
+      "cumulative_goals": 232
+    },
+    {
+      "age": 26,
+      "cumulative_goals": 292
+    },
+    {
+      "age": 27,
+      "cumulative_goals": 355
+    },
+    {
+      "age": 28,
+      "cumulative_goals": 424
+    },
+    {
+      "age": 29,
+      "cumulative_goals": 485
+    },
+    {
+      "age": 30,
+      "cumulative_goals": 542
+    },
+    {
+      "age": 31,
+      "cumulative_goals": 597
+    },
+    {
+      "age": 32,
+      "cumulative_goals": 650
+    },
+    {
+      "age": 33,
+      "cumulative_goals": 699
+    },
+    {
+      "age": 34,
+      "cumulative_goals": 738
+    },
+    {
+      "age": 35,
+      "cumulative_goals": 775
+    },
+    {
+      "age": 36,
+      "cumulative_goals": 822
+    },
+    {
+      "age": 37,
+      "cumulative_goals": 839
+    },
+    {
+      "age": 38,
+      "cumulative_goals": 893
+    },
+    {
+      "age": 39,
+      "cumulative_goals": 943
+    },
+    {
+      "age": 40,
+      "cumulative_goals": 975
+    },
+    {
+      "age": 41,
+      "cumulative_goals": 991
+    }
+  ]
+}

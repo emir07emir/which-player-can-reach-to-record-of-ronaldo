@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>991 Lab — Ronaldo'nun Rekoruna ML Projeksiyonu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;600&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <!-- Top Benchmark Strip -->
+      <div class="top-strip">
+        <div class="container top-strip-inner">
+          <span class="text-label-sm">991 Lab · Makine Öğrenmesi Gol Projeksiyonu</span>
+          <span id="telemetry-strip" class="text-mono-sm tabular-nums">
+            Hedef Baraj: 991 Gol (C. Ronaldo) · Çift XGBoost + Monte Carlo Simülasyonu
+          </span>
+        </div>
+      </div>
+
+      <!-- Editorial Masthead -->
+      <header class="masthead">
+        <div class="container masthead-inner">
+          <div class="masthead-copy">
+            <div class="masthead-badges">
+              <span class="badge-pill">Aktif Aday Analizi</span>
+              <span id="ajax-status-badge" class="badge-pill badge-pill-neutral">Veri Seti: 26.925 Futbolcu</span>
+            </div>
+            <h1 class="text-display-lg">Ronaldo'nun 991 gol rekoruna kim ulaşabilir?</h1>
+            <p class="text-body-md text-muted">
+              İstediğiniz futbolcuları 26.925 kişilik veri tabanından seçip birbirleriyle ve 991 gol barajıyla kıyaslayın; Çift XGBoost (Dakika × Gol/90) ve Monte Carlo simülasyonu canlı çalışır.
+            </p>
+          </div>
+
+          <div class="masthead-actions">
+            <button id="open-methodology-btn" type="button" class="btn-outline-icon">
+              <span class="material-symbols-outlined icon-secondary" aria-hidden="true">analytics</span>
+              <span>Model Metodolojisi</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workbench -->
+      <main class="container workbench-main">
+        <div id="error-banner" class="error-banner" hidden></div>
+
+        <!-- Split Workbench: Controls (Left 4 cols) + Trajectory Chart (Right 8 cols) -->
+        <section aria-label="Oyuncu Projeksiyon Çalışma Alanı" class="workbench-grid">
+          <!-- Left Rail -->
+          <div class="left-rail">
+            <!-- Player Selector + 26,925 Player AJAX Search -->
+            <div class="card-toned">
+              <div class="row-between">
+                <div class="title-with-count">
+                  <h2 class="text-title-md">Kıyaslanan Futbolcular</h2>
+                  <span id="roster-count-label" class="text-label-sm text-muted">7 futbolcu</span>
+                </div>
+                <div class="roster-toolbar">
+                  <button id="clear-roster-btn" type="button" class="btn-text-link" title="Listeyi boşaltıp kendi oyuncularınızı seçin">
+                    Temizle
+                  </button>
+                  <span class="toolbar-sep">·</span>
+                  <button id="restore-defaults-btn" type="button" class="btn-text-link" title="Varsayılan 7 yıldız adayı geri yükle">
+                    Varsayılanlar
+                  </button>
+                </div>
+              </div>
+
+              <!-- Live AJAX Search Input to add any footballer from database -->
+              <div class="search-wrapper">
+                <span class="material-symbols-outlined search-icon" aria-hidden="true">search</span>
+                <input
+                  id="player-search-input"
+                  type="text"
+                  class="search-input"
+                  placeholder="Futbolcu ara ve kıyaslamaya ekle (örn. Arda, Osimhen, Salah)..."
+                  autocomplete="off"
+                  aria-label="Futbolcu ara ve kıyaslamaya ekle"
+                  aria-expanded="false"
+                  aria-controls="search-dropdown"
+                />
+                <button
+                  id="search-clear-btn"
+                  type="button"
+                  class="search-clear-btn"
+                  aria-label="Aramayı temizle"
+                  hidden
+                >
+                  ×
+                </button>
+                <div id="search-dropdown" class="search-dropdown" hidden role="listbox"></div>
+              </div>
+
+              <div id="player-chips" class="chips-wrap" role="group" aria-label="Kıyaslanan futbolcular"></div>
+
+              <label class="compare-all-toggle">
+                <input type="checkbox" id="overlay-all-checkbox" checked />
+                <span>Seçili tüm futbolcuları grafikte aynı anda çiz</span>
+              </label>
+            </div>
+
+            <!-- ML Scenario Sliders -->
+            <div class="card-toned">
+              <div class="row-between">
+                <h2 class="text-title-md">Senaryo Varsayımları</h2>
+                <button id="reset-scenario-btn" type="button" class="btn-small">Sıfırla</button>
+              </div>
+
+              <!-- Preset Chips -->
+              <div class="preset-row">
+                <button data-preset="100" data-injury="1.00" type="button" class="chip-preset is-active">
+                  Mevcut Tempo
+                </button>
+                <button data-preset="112" data-injury="0.75" type="button" class="chip-preset">
+                  Zirve Form (%112)
+                </button>
+                <button data-preset="85" data-injury="1.35" type="button" class="chip-preset">
+                  Sakatlık Riski (%85)
+                </button>
+              </div>
+
+              <!-- Slider 1: Target Retirement Age -->
+              <label class="slider-block" for="retire-age-slider">
+                <div class="row-between">
+                  <span class="text-label-lg">Hedef Emeklilik Yaşı</span>
+                  <span id="retire-age-val" class="text-mono-md text-secondary tabular-nums">41 yaş</span>
+                </div>
+                <input id="retire-age-slider" type="range" min="35" max="44" value="41" step="1" class="range-input" />
+                <div class="row-between">
+                  <span class="text-label-sm text-muted">35 yaş</span>
+                  <span class="text-label-sm text-muted">44 yaş</span>
+                </div>
+              </label>
+
+              <!-- Slider 2: Goal Pace Multiplier -->
+              <label class="slider-block" for="pace-mult-slider">
+                <div class="row-between">
+                  <span class="text-label-lg">Gol Temposu Çarpanı</span>
+                  <span id="pace-mult-val" class="text-mono-md text-secondary tabular-nums">%100</span>
+                </div>
+                <input id="pace-mult-slider" type="range" min="75" max="130" value="100" step="1" class="range-input" />
+                <div class="row-between">
+                  <span class="text-label-sm text-muted">%75 (Düşüş)</span>
+                  <span class="text-label-sm text-muted">%130 (Artış)</span>
+                </div>
+              </label>
+
+              <!-- Slider 3: Injury Risk Multiplier -->
+              <label class="slider-block" for="injury-mult-slider">
+                <div class="row-between">
+                  <span class="text-label-lg">Sakatlık Riski Çarpanı</span>
+                  <span id="injury-mult-val" class="text-mono-md text-secondary tabular-nums">1,00× (Normal)</span>
+                </div>
+                <input id="injury-mult-slider" type="range" min="0.40" max="1.60" value="1.00" step="0.05" class="range-input" />
+                <div class="row-between">
+                  <span class="text-label-sm text-muted">0,40× (Dayanıklı)</span>
+                  <span class="text-label-sm text-muted">1,60× (Yüksek Risk)</span>
+                </div>
+              </label>
+
+              <!-- Monte Carlo Simulation Count + Late Career League Move -->
+              <div class="scenario-footer-row">
+                <label class="sim-select-label" for="sim-count-select">
+                  <span class="text-label-sm text-muted">Monte Carlo Yolu</span>
+                  <select id="sim-count-select" class="sim-select">
+                    <option value="2000">2.000 Simülasyon</option>
+                    <option value="5000" selected>5.000 Simülasyon</option>
+                    <option value="10000">10.000 Simülasyon</option>
+                  </select>
+                </label>
+                <label class="compare-all-toggle compact-toggle">
+                  <input type="checkbox" id="late-move-checkbox" checked />
+                  <span>34+ yaş lig geçişi (MLS / Suudi Ligi)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Age-Matched Duel Summary Card -->
+            <div class="card-elevated" id="duel-card">
+              <div class="duel-header">
+                <h2 id="duel-player-name" class="text-headline-md">Kylian Mbappé</h2>
+                <span id="duel-player-meta" class="meta-pill">27 yaş · Real Madrid</span>
+              </div>
+
+              <div class="duel-metrics-grid">
+                <div class="metric-tile metric-tile-highlight">
+                  <span class="text-label-sm text-on-secondary-container">991 Olasılığı</span>
+                  <span id="duel-prob" class="text-mono-lg text-secondary tabular-nums">%0,0</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="text-label-sm text-muted">ML Kariyer Tahmini</span>
+                  <span id="duel-projected" class="text-mono-lg tabular-nums">—</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="text-label-sm text-muted">Mevcut Gol</span>
+                  <span id="duel-current" class="text-mono-md tabular-nums">—</span>
+                </div>
+                <div class="metric-tile">
+                  <span class="text-label-sm text-muted">Aynı Yaşta Ronaldo</span>
+                  <span id="duel-ronaldo-same-age" class="text-mono-md text-primary tabular-nums">—</span>
+                </div>
+              </div>
+
+              <p id="duel-gap-note" class="duel-note text-body-md text-muted">
+                Simülasyon sonuçları AJAX ile yükleniyor...
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Stage: Cumulative Goal Trajectory Chart -->
+          <div class="right-stage card-elevated">
+            <div class="chart-header">
+              <div class="chart-title-group">
+                <h2 class="text-headline-md">Yaşa Göre Kümülatif Gol Yörüngesi</h2>
+                <p id="chart-verdict" class="text-body-md text-muted">
+                  Çift XGBoost modeli ve Monte Carlo simülasyonu çalıştırılıyor...
+                </p>
+              </div>
+            </div>
+
+            <!-- Dynamic Multi-Player Legend -->
+            <div id="chart-legend" class="chart-legend"></div>
+
+            <!-- Interactive Stitch SVG Chart Container -->
+            <div class="svg-chart-stage">
+              <svg
+                id="trajectory-chart"
+                viewBox="0 0 760 410"
+                class="trajectory-svg"
+                role="img"
+                aria-label="Yaşa göre kümülatif gol karşılaştırma grafiği"
+              ></svg>
+
+              <!-- Hover Crosshair Tooltip -->
+              <div id="chart-tooltip" class="svg-tooltip" hidden>
+                <span id="tooltip-age" class="text-label-sm text-muted">27 Yaş</span>
+                <div id="tooltip-rows" class="tooltip-rows"></div>
+              </div>
+            </div>
+
+            <!-- Key Milestone Footer under Chart -->
+            <div class="milestone-grid">
+              <div class="milestone-box">
+                <span class="text-label-sm text-primary">30 Yaş Sonrası Kırılma</span>
+                <span id="milestone-post30" class="text-mono-md tabular-nums">—</span>
+              </div>
+              <div class="milestone-box">
+                <span class="text-label-sm text-secondary">991 Barajına Kalan</span>
+                <span id="milestone-remaining" class="text-mono-md tabular-nums">— gol</span>
+              </div>
+              <div class="milestone-box">
+                <span class="text-label-sm text-tertiary">%80 Güven Aralığı (P10 – P90)</span>
+                <span id="milestone-ci" class="text-mono-md tabular-nums">— gol</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full-Width Contenders Comparison Table -->
+        <section aria-label="Seçili Futbolcuların Karşılaştırması" class="table-section">
+          <div class="table-section-header">
+            <div>
+              <h2 class="text-headline-lg">Kıyaslama Tablosu</h2>
+              <p class="text-body-md text-muted">
+                Sol üstteki arama kutusundan 26.925 futbolcu içinden istediğiniz isimleri ekleyip çıkarabilirsiniz. Satıra tıklayarak oyuncunun P10–P90 güven koridorunu ve düello kartını odaklayabilirsiniz.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <table class="contenders-table">
+              <thead>
+                <tr>
+                  <th scope="col">Futbolcu</th>
+                  <th scope="col" class="align-right">Yaş</th>
+                  <th scope="col" class="align-right">Mevcut Gol</th>
+                  <th scope="col" class="align-right">Aynı Yaşta Ronaldo</th>
+                  <th scope="col" class="align-right">Tempo (Gol/Sezon)</th>
+                  <th scope="col" class="align-right">ML Tahmin (P10–P90)</th>
+                  <th scope="col" class="align-right">991 Olasılığı</th>
+                  <th scope="col" class="align-right">İşlem</th>
+                </tr>
+              </thead>
+              <tbody id="contenders-tbody">
+                <tr>
+                  <td colspan="8" class="table-loading">Monte Carlo simülasyonu hesaplanıyor...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <span class="text-label-sm text-muted">
+            991 Lab · Resmi kulüp ve A milli takım golleri esas alınmıştır (Transfermarkt 2012–2026 veri tabanı + Çift XGBoost).
+          </span>
+          <span class="text-mono-sm text-muted tabular-nums">Referans Rekor: 991 Gol</span>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Methodology Modal -->
+    <div
+      id="methodology-modal"
+      hidden
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title" class="text-headline-md">ML Projeksiyon Modeli Nasıl Çalışır?</h3>
+          <button id="close-methodology-btn" type="button" aria-label="Metodoloji penceresini kapat" class="btn-icon">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p class="text-body-md">
+            Bu laboratuvar, <strong>55.236 oyuncu-sezon</strong> verisi ve <strong>34 özellik</strong> üzerinde eğitilmiş
+            <strong>Çift XGBoost Regresyon Modeli</strong> ile vektörize <strong>Monte Carlo Simülasyonunu</strong> birleştirir:
+          </p>
+          <ul class="modal-list text-body-md text-muted">
+            <li>
+              <strong class="text-dark">Çift XGBoost Mimarisi:</strong> 1. model oyuncunun gelecek sezon alacağı
+              <em>dakikayı</em>, 2. model ise <em>90 dakika başına gol verimini</em> tahmin eder (<span id="modal-mae-stat">Test MAE: 1.83 gol/sezon, Gol/90 MAE: 0.078</span>).
+            </li>
+            <li>
+              <strong class="text-dark">Bayesian Yetenek Dengeleme &amp; Yaşlanma Eğrisi:</strong> Az süre alan genç oyuncuların sapmaları mevki ortalamasına dengelenir; 30 yaş sonrası fiziksel süre düşüşü ve 34+ yaş lig geçişleri (MLS / Suudi Ligi) simüle edilir.
+            </li>
+            <li>
+              <strong class="text-dark">Monte Carlo Simülasyonu:</strong> Her aday için sakatlık şokları, Poisson sezonluk gol dağılımı ve milli takım temposu dahil edilerek binlerce kariyer yolu canlı AJAX çağrısıyla hesaplanır.
+            </li>
+          </ul>
+        </div>
+        <div class="modal-footer">
+          <button id="modal-done-btn" type="button" class="btn-primary">Anladım</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
